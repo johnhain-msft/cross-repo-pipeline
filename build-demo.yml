@@ -1,0 +1,43 @@
+# build-demo.yml (stored in cross-repo-pipeline repo)
+#
+# FIXED VERSION: The GitHub multi-repo trigger approach does NOT work
+# (ADO limitation — multi-repo triggers only support Azure Repos, not GitHub).
+# Instead, this pipeline is triggered externally via a GitHub Action in
+# johnhain-msft/cross-repo-source calling the ADO REST API.
+
+trigger: none   # Pipeline is triggered externally, not by CI
+pr: none        # Not triggered by PRs either
+
+resources:
+  repositories:
+    - repository: sourceRepo
+      type: github
+      name: johnhain-msft/cross-repo-source
+      ref: refs/heads/main
+      endpoint: github-johnhain-msft   # GitHub service connection name in ADO
+
+stages:
+  - stage: Build
+    jobs:
+      - job: BuildJob
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: sourceRepo
+            path: source-code
+
+          - script: |
+              echo "============================================"
+              echo "  POC: Cross-Repo Trigger Working!"
+              echo "============================================"
+              echo ""
+              echo "Pipeline repo:  cross-repo-pipeline"
+              echo "Source repo:    cross-repo-source"
+              echo ""
+              echo "--- Files checked out from source repo ---"
+              ls -la $(Pipeline.Workspace)/source-code/
+              echo ""
+              echo "This proves: push to source repo → GitHub Action"
+              echo "→ ADO REST API → this pipeline runs and checks out"
+              echo "   the source code from the OTHER repo."
+            displayName: 'Build Source Code'
