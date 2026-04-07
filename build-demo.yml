@@ -14,7 +14,7 @@ resources:
       type: github
       name: johnhain-msft/cross-repo-source
       ref: refs/heads/main
-      endpoint: github-johnhain-msft   # GitHub service connection name in ADO
+      endpoint: github.com_johnhain-msft   # GitHub service connection name in ADO
 
 stages:
   - stage: Build
